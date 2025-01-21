@@ -16,3 +16,5 @@ New_SpineBoardv6 : Added new algorithm to prioritize bigger pressure difference.
 		   Switches back to normal maintaining as v5 when pressure difference is less 
            
 v7 				 : Has 5 channels operating (Before was just 4)
+
+Eco-chamber -- 1 channel operating, maintains pressure, reads vaccum data

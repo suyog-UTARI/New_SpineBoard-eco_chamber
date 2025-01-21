@@ -15,18 +15,22 @@
 #define Air_Pro_PWM   44
 #define Vac_Pro_PWM   43
 #define V_Batt        2
-#define SYS           3
+#define SYS           16
+#define Vac1          1
+#define Vac2          3
 
 int state = 1;      // Flag to state 0 as trying to set pressure 1 as setting complete
 float tolerance = 0.09;
 // Set Intial Pressure for each channel in kPA
-float Pressure_1 = 0;
+float Pressure_1 = 1.5;
 float Pressure_2 = 0;
 float Pressure_3 = 0;
 float Pressure_4 = 0;
 float Pressure_5 = 0;
 float offset = 0.03;    // Offset\Buffer to avoid unnecessary vaccuming 
 int Vales_switch_time = 2000;   //in(ms) time in witch normal maintaining algorithm switches valves
+
+float Vac1_val = 0, Vac2_val = 0; // Set initial vacuum pressure for each channel
 
 // Set variable to know pressure difference between target and current pressure
  float Gap1 = 0;
@@ -90,6 +94,7 @@ void switch_state();
 void Pre_Valve_OFF();
 void Vac_Valve_OFF();
 void Maintain_Pressure();
+void Vac_Read();
 
 void setup()
 {
@@ -116,48 +121,48 @@ void setup()
     sprite.setTextDatum(3);
     sprite.setSwapBytes(true);
 
-    //GUI Code
-    while (Pressure_5 == 0)
-    {
+    // //GUI Code
+    // while (Pressure_5 == 0)
+    // {
         
-        String data = Serial.readString();
-        data.trim();
-    // Split the incoming data string at each comma
-    int firstCommaIndex = data.indexOf(' ');
-    int secondCommaIndex = data.indexOf(' ', firstCommaIndex + 1);
-    int thirdCommaIndex = data.indexOf(' ', secondCommaIndex + 1);
-    int fourthCommaIndex = data.indexOf(' ', thirdCommaIndex + 1);
+    //     String data = Serial.readString();
+    //     data.trim();
+    // // Split the incoming data string at each comma
+    // int firstCommaIndex = data.indexOf(' ');
+    // int secondCommaIndex = data.indexOf(' ', firstCommaIndex + 1);
+    // int thirdCommaIndex = data.indexOf(' ', secondCommaIndex + 1);
+    // int fourthCommaIndex = data.indexOf(' ', thirdCommaIndex + 1);
 
-    // Extract each part
-    String headPart = data.substring(0, firstCommaIndex);
-    String shoulderPart = data.substring(firstCommaIndex + 1, secondCommaIndex);
-    String backPart = data.substring(secondCommaIndex + 1, thirdCommaIndex);
+    // // Extract each part
+    // String headPart = data.substring(0, firstCommaIndex);
+    // String shoulderPart = data.substring(firstCommaIndex + 1, secondCommaIndex);
+    // String backPart = data.substring(secondCommaIndex + 1, thirdCommaIndex);
     
-    String buttockPart = data.substring(thirdCommaIndex + 1, fourthCommaIndex);
-    String heelPart = data.substring(fourthCommaIndex + 1);
+    // String buttockPart = data.substring(thirdCommaIndex + 1, fourthCommaIndex);
+    // String heelPart = data.substring(fourthCommaIndex + 1);
 
-    // Convert and assign to appropriate variables
-    Pressure_1 = headPart.toFloat();
-    Pressure_2 = shoulderPart.toFloat();
-    Pressure_3 = backPart.toFloat();
-    Pressure_4 = buttockPart.toFloat();
-    Pressure_5 = heelPart.toFloat();
-    }
+    // // Convert and assign to appropriate variables
+    // Pressure_1 = headPart.toFloat();
+    // Pressure_2 = shoulderPart.toFloat();
+    // Pressure_3 = backPart.toFloat();
+    // Pressure_4 = buttockPart.toFloat();
+    // Pressure_5 = heelPart.toFloat();
+    // }
     
-    //GUI CODE FOR DYNAMICALLY PASSING STEP TIME
+    // //GUI CODE FOR DYNAMICALLY PASSING STEP TIME
 
-    while (Step_Time == 0)
-    {
-    	String data = Serial.readString();
-        data.trim();
-        Step_Time = data.toFloat();
-    }
+    // while (Step_Time == 0)
+    // {
+    // 	String data = Serial.readString();
+    //     data.trim();
+    //     Step_Time = data.toFloat();
+    // }
 
 }
 
 void loop(){
-  Pre_Sensor_Read();
-  while((((Pressure[0])< Pressure_1) || ((Pressure[1])< Pressure_2) || ((Pressure[2])< Pressure_3) || ((Pressure[3]) < Pressure_4)) || ((Pressure[4]) < Pressure_5))
+  // Pre_Sensor_Read();
+  while((((Vac1_val)< Pressure_1)))
   {
     Post_Sensors();
     LCD_Display();
@@ -167,6 +172,7 @@ void loop(){
   Pre_Pump_OFF();
   Pre_Valve_OFF();
   ALL_PIN_OFF();
+  state = 0;
      while (Serial.available()) {Serial.read();} // Flush serial buffer
     while (!(Serial.available())) {}
     while (Serial.available() == 0) {
@@ -228,21 +234,23 @@ void Command_Detection(){
       data_E = average;
       state = 0;
     }
-    if (serialReceived.length() >= 5) {
-        int space1 = serialReceived.indexOf(' ');
-        int space2 = serialReceived.indexOf(' ', space1 + 1);
-        int space3 = serialReceived.indexOf(' ', space2 + 1);
-        int space4 = serialReceived.indexOf(' ', space3 + 1);
-
-        // Extract values between spaces and convert to float
-        data_A = serialReceived.substring(0, space1).toFloat();
-        data_B = serialReceived.substring(space1 + 1, space2).toFloat();
-        data_C = serialReceived.substring(space2 + 1, space3).toFloat();
-        data_D = serialReceived.substring(space3 + 1, space4).toFloat();
-        data_E = serialReceived.substring(space4 + 1).toFloat();
-        
+    data_A = serialReceived.toFloat();
     state = 0;
-}
+    // if (serialReceived.length() >= 5) {
+    //     // int space1 = serialReceived.indexOf(' ');
+    //     // int space2 = serialReceived.indexOf(' ', space1 + 1);
+    //     // int space3 = serialReceived.indexOf(' ', space2 + 1);
+    //     // int space4 = serialReceived.indexOf(' ', space3 + 1);
+
+    //     // Extract values between spaces and convert to float
+    //     data_A = serialReceived.toFloat();
+    //     // data_B = serialReceived.substring(space1 + 1, space2).toFloat();
+    //     // data_C = serialReceived.substring(space2 + 1, space3).toFloat();
+    //     // data_D = serialReceived.substring(space3 + 1, space4).toFloat();
+    //     // data_E = serialReceived.substring(space4 + 1).toFloat();
+        
+//     state = 0;
+// }
     if (serialReceived.charAt(0) == 'U'){
       data_A = data_A + Step_Time;
       data_B = data_B + Step_Time;
@@ -312,13 +320,25 @@ void Def_OFF(){
 void Pre_Sensor_Read(){
     Serial.print(millis());
     Serial.print('\t');
+    Serial.print("Pressure: ");
     for (int i = 0; i < 5; i++)
     {   
         Pressure[i] = sensor_list[ i ].read_pressurekPa();
         Serial.print(Pressure[ i ]); // Convert to PSI
         Serial.print('\t');
     }
-    //Serial.println("zz");
+    Serial.print("|| Vaccum:");
+    int V1 = analogRead(Vac1);
+    float Vg1 = (V1 * 0.00262 * 0.2146 - 0.92) * 18.95426;
+    Vac1_val  = Vg1;
+    int V2 = analogRead(Vac2);
+    float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
+    Vac2_val  = Vg2;
+    Serial.print('\t');
+    Serial.print(Vac1_val);
+    Serial.print('\t');
+    Serial.print(Vac2_val);
+    Serial.print('\n');
 }
 
 void LCD_Display(){
@@ -352,108 +372,109 @@ void LCD_Display(){
 void Set_Pressure(){
           Pre_Pump_ON();
           Pre_Valve_ON();
-          if((Pressure[0])<= Pressure_1){
+          if((Vac1_val)<= Pressure_1){
           MC33996.turn_pin_on(0);
           }
         
-        if((Pressure[0])> Pressure_1 + offset){
+        if((Vac1_val)> Pressure_1 + offset){
           MC33996.turn_pin_off(0);
         }
 
-        if((Pressure[1])< Pressure_2){
-          MC33996.turn_pin_on(1);
-        }
+        // if((Pressure[1])< Pressure_2){
+        //   MC33996.turn_pin_on(1);
+        // }
 
-        if((Pressure[1])> Pressure_2 + offset){
-          MC33996.turn_pin_off(1);
-        }
+        // if((Pressure[1])> Pressure_2 + offset){
+        //   MC33996.turn_pin_off(1);
+        // }
 
-        if((Pressure[2])< Pressure_3){
-          MC33996.turn_pin_on(2);
-        }
+        // if((Pressure[2])< Pressure_3){
+        //   MC33996.turn_pin_on(2);
+        // }
 
-        if((Pressure[2])> Pressure_3 + offset){
-          MC33996.turn_pin_off(2);
-        }
+        // if((Pressure[2])> Pressure_3 + offset){
+        //   MC33996.turn_pin_off(2);
+        // }
 
-        if((Pressure[3])< Pressure_4){
-          MC33996.turn_pin_on(3);
-        }     
+        // if((Pressure[3])< Pressure_4){
+        //   MC33996.turn_pin_on(3);
+        // }     
 
-        if((Pressure[3])> Pressure_4 + offset){
-          MC33996.turn_pin_off(3);
-        }
-        if((Pressure[4])< Pressure_5){
-          MC33996.turn_pin_on(4);
-        }     
+        // if((Pressure[3])> Pressure_4 + offset){
+        //   MC33996.turn_pin_off(3);
+        // }
+        // if((Pressure[4])< Pressure_5){
+        //   MC33996.turn_pin_on(4);
+        // }     
 
-        if((Pressure[4])> Pressure_5 + offset){
-          MC33996.turn_pin_off(4);
-        }
+        // if((Pressure[4])> Pressure_5 + offset){
+        //   MC33996.turn_pin_off(4);
+        // }
 }
 
 
 void Maintain_Pressure(){
-         if((Pressure[0])>= data_A){
+          data_A = Vac1_val - Vac2_val;
+         if((Vac1_val)>= data_A){
               Vac_Pump_ON();
               Pre_Valve_OFF();
               Vac_Valve_ON();
               MC33996.turn_pin_on(0);
             }
-            if((Pressure[0])< data_A){
+            if((Vac1_val)< data_A){
               Pre_Pump_ON();
               Pre_Valve_ON();
               Vac_Valve_OFF();
              MC33996.turn_pin_on(0);        
             }
-            if((Pressure[1])>= data_B){
-              Vac_Pump_ON();
-              Pre_Valve_OFF();
-              Vac_Valve_ON();
-              MC33996.turn_pin_on(1);
-            }
-            if((Pressure[1])< data_B){
-              Pre_Pump_ON();
-             Pre_Valve_ON();
-              Vac_Valve_OFF();
-              MC33996.turn_pin_on(1);        
-            }
-            if((Pressure[2])>= data_C){
-              Vac_Pump_ON();
-              Pre_Valve_OFF();
-              Vac_Valve_ON();
-              MC33996.turn_pin_on(2);
-            }
-            if((Pressure[2])< data_C){
-              Pre_Pump_ON();
-             Pre_Valve_ON();
-              Vac_Valve_OFF();
-              MC33996.turn_pin_on(2);        
-            }
-            if((Pressure[3])>= data_D){
-              Vac_Pump_ON();
-              Pre_Valve_OFF();
-              Vac_Valve_ON();
-              MC33996.turn_pin_on(3);
-            }
-            if((Pressure[3])< data_D){
-              Pre_Pump_ON();
-              Pre_Valve_ON();
-              Vac_Valve_OFF();
-              MC33996.turn_pin_on(3);       
-            }
-            if((Pressure[4])>= data_E){
-              Vac_Pump_ON();
-              Pre_Valve_OFF();
-              Vac_Valve_ON();
-              MC33996.turn_pin_on(4);
-            }
-            if((Pressure[4])< data_E){
-              Pre_Pump_ON();
-              Pre_Valve_ON();
-              Vac_Valve_OFF();
-              MC33996.turn_pin_on(4);       
-            }
+            // if((Pressure[1])>= data_B){
+            //   Vac_Pump_ON();
+            //   Pre_Valve_OFF();
+            //   Vac_Valve_ON();
+            //   MC33996.turn_pin_on(1);
+            // }
+            // if((Pressure[1])< data_B){
+            //   Pre_Pump_ON();
+            //  Pre_Valve_ON();
+            //   Vac_Valve_OFF();
+            //   MC33996.turn_pin_on(1);        
+            // }
+            // if((Pressure[2])>= data_C){
+            //   Vac_Pump_ON();
+            //   Pre_Valve_OFF();
+            //   Vac_Valve_ON();
+            //   MC33996.turn_pin_on(2);
+            // }
+            // if((Pressure[2])< data_C){
+            //   Pre_Pump_ON();
+            //  Pre_Valve_ON();
+            //   Vac_Valve_OFF();
+            //   MC33996.turn_pin_on(2);        
+            // }
+            // if((Pressure[3])>= data_D){
+            //   Vac_Pump_ON();
+            //   Pre_Valve_OFF();
+            //   Vac_Valve_ON();
+            //   MC33996.turn_pin_on(3);
+            // }
+            // if((Pressure[3])< data_D){
+            //   Pre_Pump_ON();
+            //   Pre_Valve_ON();
+            //   Vac_Valve_OFF();
+            //   MC33996.turn_pin_on(3);       
+            // }
+            // if((Pressure[4])>= data_E){
+            //   Vac_Pump_ON();
+            //   Pre_Valve_OFF();
+            //   Vac_Valve_ON();
+            //   MC33996.turn_pin_on(4);
+            // }
+            // if((Pressure[4])< data_E){
+            //   Pre_Pump_ON();
+            //   Pre_Valve_ON();
+            //   Vac_Valve_OFF();
+            //   MC33996.turn_pin_on(4);       
+            // }
 }
 
 void Maintain_Pressure_Normal(){
@@ -730,4 +751,13 @@ void switch_state(){
           if((a == 1)&& (b==1)&&(c==1)&&(d==1)&&(e==1)){
           state = 1;
         }
+}
+
+void Vac_Read(){
+    int V1 = analogRead(Vac1);
+    float Vg1 = (V1 * 0.00262 * 0.2146 - 0.92) * 18.95426;
+    Vac1_val  = Vg1;
+    int V2 = analogRead(Vac2);
+    float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
+    Vac2_val  = Vg2;
 }
