@@ -103,6 +103,7 @@ void Pre_Valve_OFF();
 void Vac_Valve_OFF();
 void Maintain_Pressure();
 void Vac_Read();
+void PID_Control(float Vac1_val, float Pressure_1);
 
 void setup()
 {
@@ -382,6 +383,8 @@ void LCD_Display(){
 void Set_Pressure(){
           Pre_Pump_ON();
           Pre_Valve_ON();
+          PID_Control(Vac1_val, Pressure_1);
+
           if((Vac1_val)<= Pressure_1){
           MC33996.turn_pin_on(0);
           }
@@ -425,6 +428,7 @@ void Set_Pressure(){
 
 void Maintain_Pressure(){
           data_A = Vac1_val - Vac2_val;
+          PID_Control(Vac1_val, data_A);
          if((Vac1_val)>= data_A){
               Vac_Pump_ON();
               Pre_Valve_OFF();
@@ -772,10 +776,10 @@ void Vac_Read(){
     Vac2_val  = Vg2;
 }
 
-double PID_Control(double current_pressure,double setpoint){
+void PID_Control(float current_pressure, float setpoint){
 Setpoint = setpoint;
 Input = current_pressure;
 myPID.Compute();
-double output = Output;
-return output;
+int output = Output;
+analogWrite(Air_Pro_PWM,output);
 }
