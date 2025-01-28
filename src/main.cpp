@@ -4,6 +4,7 @@
 #include <SPI.h>
 #include "NxpDemuxsw.h"     // MC33996 SPI 
 #include "TCA9548A.h"       //I2C multiplex
+#include "PID_v1.h"
 #include <Adafruit_PWMServoDriver.h>  // PCA9685 PWM Servo Driver Library
 #include "AbpSensor.h"      // SPI Pressure sensor
 #include "PCF8575.h"  
@@ -53,6 +54,13 @@ int a,b,c,d,e = 0;
 byte  Readcommand[10]; 
 
 float Pressure[7];
+
+//Define Variables we'll be connecting to
+double Setpoint, Input, Output;
+
+//Specify the links and initial tuning parameters
+double Kp=2, Ki=5, Kd=1;
+PID myPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, DIRECT);
 
 
 TFT_eSPI lcd = TFT_eSPI(); // LCD setting
@@ -121,6 +129,8 @@ void setup()
     sprite.setTextDatum(3);
     sprite.setSwapBytes(true);
 
+    //turn the PID on
+    myPID.SetMode(AUTOMATIC);
     // //GUI Code
     // while (Pressure_5 == 0)
     // {
@@ -760,4 +770,12 @@ void Vac_Read(){
     int V2 = analogRead(Vac2);
     float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
     Vac2_val  = Vg2;
+}
+
+double PID_Control(double current_pressure,double setpoint){
+Setpoint = setpoint;
+Input = current_pressure;
+myPID.Compute();
+double output = Output;
+return output;
 }
