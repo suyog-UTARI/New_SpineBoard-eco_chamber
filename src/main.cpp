@@ -59,9 +59,9 @@ float Pressure[7];
 double Setpoint, Input, Output;
 
 //Specify the links and initial tuning parameters
-double Kp=2, Ki=5, Kd=1;
+double Kp=100, Ki=50, Kd=2;
 PID myPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, DIRECT);
-
+int output;
 
 TFT_eSPI lcd = TFT_eSPI(); // LCD setting
 TFT_eSprite sprite = TFT_eSprite(&lcd);
@@ -129,7 +129,6 @@ void setup()
     sprite.createSprite(320, 170);
     sprite.setTextDatum(3);
     sprite.setSwapBytes(true);
-
     //turn the PID on
     myPID.SetMode(AUTOMATIC);
     // //GUI Code
@@ -349,6 +348,8 @@ void Pre_Sensor_Read(){
     Serial.print(Vac1_val);
     Serial.print('\t');
     Serial.print(Vac2_val);
+    Serial.print("|| PWM:");
+    Serial.print(output);
     Serial.print('\n');
 }
 
@@ -381,6 +382,7 @@ void LCD_Display(){
 }
 
 void Set_Pressure(){
+  Post_Sensors();
           Pre_Pump_ON();
           Pre_Valve_ON();
           PID_Control(Vac1_val, Pressure_1);
@@ -780,6 +782,6 @@ void PID_Control(float current_pressure, float setpoint){
 Setpoint = setpoint;
 Input = current_pressure;
 myPID.Compute();
-int output = Output;
+output = Output;
 analogWrite(Air_Pro_PWM,output);
 }
