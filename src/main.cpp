@@ -47,7 +47,7 @@ float data_C = 0;
 float data_D = 0;
 float data_E = 0;
 float Step_Time = 0;        // Increase by this step for step up and down functionality
-
+float Data_Pressure;
 int a,b,c,d,e = 0;
 
 byte  Readcommand[10]; 
@@ -161,23 +161,24 @@ void setup()
 }
 
 void loop(){
-  // Pre_Sensor_Read();
-  while((((Vac1_val)< Pressure_1)))
+   Pre_Sensor_Read();
+  while((((Pressure[0])< Pressure_1)))
   {
     Post_Sensors();
     LCD_Display();
     Set_Pressure();
   }
+   Data_Pressure = Pressure[0];
   //Serial.println("Complete"); 
   Pre_Pump_OFF();
   Pre_Valve_OFF();
   ALL_PIN_OFF();
-  state = 0;
-     while (Serial.available()) {Serial.read();} // Flush serial buffer
-    while (!(Serial.available())) {}
-    while (Serial.available() == 0) {
-        Post_Sensors();
-  }
+  // state = 0;
+  //    while (Serial.available()) {Serial.read();} // Flush serial buffer
+  //   while (!(Serial.available())) {}
+  //   while (Serial.available() == 0) {
+        
+  // }
     for(;;){
   while(state == 1){
     a = 0;
@@ -332,14 +333,16 @@ void Pre_Sensor_Read(){
     Serial.print("|| Vaccum:");
     int V1 = analogRead(Vac1);
     float Vg1 = (V1 * 0.00262 * 0.2146 - 0.92) * 18.95426;
-    Vac1_val  = Vg1;
+    Vac1_val  = (Vg1*6.89)-2.60;
     int V2 = analogRead(Vac2);
     float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
-    Vac2_val  = Vg2;
+    Vac2_val  = (Vg2*6.89)-2.60;
     Serial.print('\t');
     Serial.print(Vac1_val);
     Serial.print('\t');
     Serial.print(Vac2_val);
+    Serial.print('\t');
+    Serial.print(data_A);
     Serial.print('\n');
 }
 
@@ -416,18 +419,23 @@ void Set_Pressure(){
 
 
 void Maintain_Pressure(){
-          data_A = Vac1_val - Vac2_val;
-         if((Vac1_val)>= data_A){
-              Vac_Pump_ON();
-              Pre_Valve_OFF();
-              Vac_Valve_ON();
-              MC33996.turn_pin_on(0);
-            }
-            if((Vac1_val)< data_A){
-              Pre_Pump_ON();
-              Pre_Valve_ON();
-              Vac_Valve_OFF();
-             MC33996.turn_pin_on(0);        
+            // Pre_Pump_ON();
+            //    Pre_Valve_ON();
+            //    Vac_Valve_OFF();
+            //   MC33996.turn_pin_on(0);
+          data_A = Vac2_val + Pressure_1;
+   //  data_A = Vac1_val - (-20);
+          if((Vac1_val)>= data_A){
+               Vac_Pump_ON();
+               Pre_Valve_OFF();
+               Vac_Valve_ON();
+               MC33996.turn_pin_on(0);
+             }
+             if((Vac1_val)< data_A){
+               Pre_Pump_ON();
+               Pre_Valve_ON();
+               Vac_Valve_OFF();
+              MC33996.turn_pin_on(0);        
             }
             // if((Pressure[1])>= data_B){
             //   Vac_Pump_ON();
@@ -758,8 +766,8 @@ void switch_state(){
 void Vac_Read(){
     int V1 = analogRead(Vac1);
     float Vg1 = (V1 * 0.00262 * 0.2146 - 0.92) * 18.95426;
-    Vac1_val  = Vg1;
+    Vac1_val  = Vg1*6.89;
     int V2 = analogRead(Vac2);
     float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
-    Vac2_val  = Vg2;
+    Vac2_val  = Vg2*6.89;
 }
