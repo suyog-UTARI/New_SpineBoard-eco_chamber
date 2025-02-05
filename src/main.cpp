@@ -235,7 +235,9 @@ void Command_Detection(){
       state = 0;
     }
     data_A = serialReceived.toFloat();
+    if (serialReceived.charAt(0) == 'M'){
     state = 0;
+}
     // if (serialReceived.length() >= 5) {
     //     // int space1 = serialReceived.indexOf(' ');
     //     // int space2 = serialReceived.indexOf(' ', space1 + 1);
