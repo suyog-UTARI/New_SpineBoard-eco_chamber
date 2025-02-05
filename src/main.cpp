@@ -22,7 +22,7 @@
 int state = 1;      // Flag to state 0 as trying to set pressure 1 as setting complete
 float tolerance = 0.09;
 // Set Intial Pressure for each channel in kPA
-float Pressure_1 = 1.5;
+float Pressure_1 = 1.5 + 0.3;
 float Pressure_2 = 0;
 float Pressure_3 = 0;
 float Pressure_4 = 0;
@@ -333,10 +333,10 @@ void Pre_Sensor_Read(){
     Serial.print("|| Vaccum:");
     int V1 = analogRead(Vac1);
     float Vg1 = (V1 * 0.00262 * 0.2146 - 0.92) * 18.95426;
-    Vac1_val  = (Vg1*6.89)-2.60;
+    Vac1_val  = (Vg1*6.89);
     int V2 = analogRead(Vac2);
     float Vg2 = (V2 * 0.00265 * 0.2146 - 0.92 ) * 18.95426;
-    Vac2_val  = (Vg2*6.89)-2.60;
+    Vac2_val  = (Vg2*6.89);
     Serial.print('\t');
     Serial.print(Vac1_val);
     Serial.print('\t');
@@ -423,7 +423,7 @@ void Maintain_Pressure(){
             //    Pre_Valve_ON();
             //    Vac_Valve_OFF();
             //   MC33996.turn_pin_on(0);
-          data_A = Vac2_val + Pressure_1;
+          data_A = Vac2_val + Data_Pressure;
    //  data_A = Vac1_val - (-20);
           if((Vac1_val)>= data_A){
                Vac_Pump_ON();
