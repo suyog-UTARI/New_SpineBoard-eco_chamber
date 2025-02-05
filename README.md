@@ -18,3 +18,4 @@ New_SpineBoardv6 : Added new algorithm to prioritize bigger pressure difference.
 v7 				 : Has 5 channels operating (Before was just 4)
 
 Eco-chamber -- 1 channel operating, maintains pressure, reads vaccum data
+				v2 -Reads data real time and real time vac2 value to maintain pressure. Also reads data when experiment is paused.
